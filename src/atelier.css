@@ -97,3 +97,8 @@ nav button.active,#play,#cities .active{color:#202c43;background:linear-gradient
 @media(max-width:1050px){#castbar{gap:6px;padding:6px 8px}#castbar button{width:25px;height:25px}}
 @media(max-width:800px){#castbar{top:68px;gap:5px}#castbar button{width:22px;height:22px}#castbar b{display:none}#app.open #castbar,#app.framed #castbar{display:none}}
 @media(max-height:545px){#app #castbar{display:none}}
+#loading .faces{display:flex;gap:clamp(3px,1vw,10px);margin-bottom:9px}
+#loading .faces img{width:clamp(35px,11vw,52px);height:auto;border-radius:50%;border:1px solid #f9d89977;box-shadow:0 6px 15px #07152ea8}
+#loading progress{width:min(310px,70vw);height:6px;border:none;border-radius:8px;overflow:hidden;accent-color:#75f4db}
+#loading progress::-webkit-progress-bar{background:#041832}
+#loading progress::-webkit-progress-value{background:linear-gradient(90deg,#62dccc,#ffe2a7);transition:width .3s}

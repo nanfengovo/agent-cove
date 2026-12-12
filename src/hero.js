@@ -4,10 +4,9 @@ import {projection} from './projections.js'
 import {animateAgent} from './acting.js'
 import {applyToon} from './toon.js'
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {loadModel} from './load.js'
 export async function seatAgent(id){
- const loader=new GLTFLoader()
- const get=async key=>(await loader.loadAsync('./models/'+key+'.glb')).scene
+ const get=loadModel
  const [body,head]=await Promise.all([get(partKey(id,'body')),get(partKey(id,'head'))])
  const group=new T.Group();group.name=agents[id].name+' · 3D'
  group.add(body)

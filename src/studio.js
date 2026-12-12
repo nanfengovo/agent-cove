@@ -5,7 +5,7 @@ import * as T from 'three'
 import {makeDesk} from './desks'
 import {seatAgent} from './hero'
 import {addDust} from './effects'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {loadModel} from './load.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {createOcean} from './ocean'
 
@@ -30,8 +30,7 @@ function ao(o,x,z,w,d,y=.012,opacity=.36){
  s.rotation.x=-Math.PI/2
 }
 async function loadCove(){
- const loader=new GLTFLoader()
- const model=(await loader.loadAsync('./models/atelier.glb')).scene
+ const model=await loadModel('atelier')
  model.traverse(n=>{if(n.isMesh){if(n.material.name==='WalnutMarquetry'){n.material.bumpMap=n.material.map;n.material.bumpScale=.0025;}n.receiveShadow=true;n.castShadow=true}})
  return model
 }
