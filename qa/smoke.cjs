@@ -1,0 +1,41 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+ try {
+  const p=await browser.newPage({viewport:{width:1440,height:900}})
+  const url=process.env.COVE_URL||'http://127.0.0.1:4173/'
+  const errors=[],models=new Set()
+  p.on('pageerror',e=>errors.push(e.message.slice(0,300)))
+  p.on('response',r=>{
+    if (r.status()>=400 || (!r.url().startsWith(url) && !r.url().startsWith('blob:'+new URL(url).origin+'/'))) errors.push([r.status(),r.url().slice(0,180)])
+    if (r.url().endsWith('.glb')) models.add(r.url())
+  })
+  const click=s=>p.locator(s).first().click()
+  await p.goto(url,{timeout:90000})
+  await p.locator('#loading').waitFor({state:'hidden',timeout:100000})
+  assert.equal(models.size,13)
+  await click('[data-place=studio]')
+  await click('[data-mark="23"]')
+  await p.waitForTimeout(1250)
+  await p.screenshot({path:'qa/overview.png'})
+  await click('.ev-compare')
+  await click('.ev-accept')
+  await p.locator('.receipt').waitFor()
+  await click('[data-mode=events]')
+  assert.match(await p.locator('.d-scroll').textContent(),/cove.a2ui.action/)
+  for(let i=0;i<6;i++){
+    await click('[data-seat="'+i+'"]')
+    await click('[data-act="1"]')
+    await p.waitForTimeout(1250)
+    await p.screenshot({path:'qa/seat-'+i+'.png'})
+    await click('[data-cmd=ref]')
+    await p.locator('#artbook img').evaluate(img=>img.decode())
+    await click('[data-art=hero]')
+    await p.locator('#artbook img').evaluate(img=>img.decode())
+    await click('#artclose')
+  }
+  assert.deepEqual(errors,[])
+  console.log(url,models.size,'models, six characters, gallery, action receipt: PASS')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

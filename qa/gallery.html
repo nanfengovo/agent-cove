@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><base href="/"><link rel="icon" href="data:,"></head><body>
+<script type="module">
+import * as T from 'three'
+import {seatAgent} from '/src/hero.js'
+import {cast} from '/src/cast.js'
+import {sample,agents} from '/src/simulation.js'
+const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
+r.toneMapping=T.ACESFilmicToneMapping
+const camera=new T.OrthographicCamera(-1,1,1,-1,.01,25)
+const scene=new T.Scene()
+scene.add(new T.HemisphereLight(0xfff1e7,0xb0d2ff,1.95))
+const key=new T.DirectionalLight(0xffefd4,2.05)
+key.position.set(-3,6,3);scene.add(key)
+const c=document.createElement('canvas')
+document.body.append(c)
+const ctx=c.getContext('2d')
+const models=await Promise.all(cast.map((_,i)=>seatAgent(i)))
+models.forEach(({group})=>scene.add(group))
+const accent=i=>'#'+cast[i].accent.toString(16).padStart(6,'0')
+function paint(text,x,y,size,color='#f2f6ff',align='left',font='600'){
+ ctx.textAlign=align;ctx.fillStyle=color
+ ctx.font=font+' '+size+'px "PingFang SC", sans-serif';ctx.fillText(text,x,y)
+}
+function box(x,y,w,h,r,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+}
+function disc(x,y,r,color,stroke=false){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)
+ if(stroke){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke()}
+ else {ctx.fillStyle=color;ctx.fill()}
+}
+function base(w,h){
+ c.width=w;c.height=h
+ const bg=ctx.createLinearGradient(0,0,w,h)
+ bg.addColorStop(0,'#142a44');bg.addColorStop(1,'#050e20')
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
+}
+function portrait(i,x,y,w,h,angle,full,tilt=0){
+ const a=accent(i),op=models[i]
+ for(const obj of models)obj.group.visible=obj===op
+ const idle={talking:false,selected:false,status:'waiting',night:false,utterance:'idle',command:{n:0,i:0},seconds:23,state:sample(23).states[i]}
+ for(let j=0;j<8;j++)op.update(j*.12,idle)
+ op.group.getObjectByName('EyeOpen').visible=true
+ op.group.getObjectByName('EyeClosed').visible=false
+ op.group.getObjectByName('MouthOpen').visible=false
+ op.group.getObjectByName('MouthClosed').visible=true
+ const neck=op.head.parent
+ neck.rotation.set(0,0,tilt,'YXZ')
+ neck.parent.rotation.set(0,0,0)
+ for(const side of ['L','R']){
+  op.head.getObjectByName('Hair'+side).rotation.set(0,0,0)
+ }
+ op.screen.visible=false
+ const height=full?2.28:1.205
+ const centre=full?1.0:1.536
+ const halfX=height*.5*w/h
+ camera.left=-halfX;camera.right=halfX;camera.top=height*.5;camera.bottom=-camera.top
+ camera.position.set(4.3*Math.sin(angle),centre+(full?.2:.048),4.3*Math.cos(angle))
+ camera.lookAt(0,centre,0);camera.updateProjectionMatrix()
+ r.setSize(w*2,h*2,false)
+ r.render(scene,camera)
+ ctx.save()
+ ctx.beginPath();ctx.roundRect(x,y,w,h,32);ctx.clip()
+ const glow=ctx.createRadialGradient(x+w/2,y+h*.44,0,x+w/2,y+h*.44,h*.84)
+ glow.addColorStop(0,a+'55');glow.addColorStop(1,'#0c192f')
+ ctx.fillStyle=glow;ctx.fillRect(x,y,w,h)
+ disc(x+w/2,y+h*.43,w*.414,a+'49',true)
+ disc(x+w/2,y+h*.43,w*.45,a+'27',true)
+ for(let k=0;k<48;k++){
+   const theta=k*Math.PI/24,rad=w*.432
+   disc(x+w/2+rad*Math.sin(theta),y+h*.43+rad*Math.cos(theta),k%6===0?3.8:1.5,a+'99')
+ }
+ if(full){
+   ctx.fillStyle='#0c102055'
+   ctx.beginPath();ctx.ellipse(x+w*.5,y+h*.94,w*.35,18,0,0,Math.PI*2);ctx.fill()
+ }
+ ctx.imageSmoothingQuality='high';ctx.drawImage(r.domElement,x,y,w,h)
+ ctx.restore()
+}
+window.renderSheet=(i,kind)=>{
+ if(kind==='face'){base(192,192); portrait(i,-22,-5,236,236,0,false)}else if(kind==='turns'){
+   base(2072,1240)
+   const a=accent(i)
+   paint('AGENT COVE    /    0'+(i+1)+'     +     CHARACTER STUDY',66,81,23,a)
+   paint(agents[i].name,64,158,65)
+   paint(agents[i].role+'    ·    潮汐天文台',2006,148,36,'#c5d6ed','right','500')
+   for(let j=0;j<3;j++){
+     const x=64+j*654
+     portrait(i,x,209,636,906,[0,-Math.PI/2,Math.PI][j],true)
+     paint(['正面    /    FRONT','侧面    /    PROFILE','背面    /    BACK'][j],x+318,1187,25,a,'center')
+   }
+ }else if(kind==='hero'){
+   base(1080,1230)
+   portrait(i,40,40,1000,1000,(i%2?-1:1)*.25,false,cast[i].tilt*.6)
+   paint('0'+(i+1)+'     /     '+agents[i].role,62,1108,28,accent(i))
+   paint(agents[i].name,58,1184,62)
+   paint('AGENT COVE    ✦',1018,1180,27,'#adbed3','right')
+ }else{
+   base(2100,1450)
+   paint('Agent Cove',64,100,63)
+   paint('潮汐天文台    /    角色图鉴',2036,96,35,'#bad6e4','right','500')
+   for(const [j,k] of [0,1,2,3,4,5].entries()){
+     const x=64+(j%3)*664,y=153+Math.floor(j/3)*635
+     portrait(k,x,y,644,519,(k%3-1)*-.23,false,cast[k].tilt*.48)
+     paint(agents[k].name,x+8,y+580,41)
+     paint(agents[k].role,x+629,y+578,29,accent(k),'right','500')
+   }
+ }
+ return c.toDataURL('image/jpeg',.96).split(',')[1]
+}
+</script></body></html>
