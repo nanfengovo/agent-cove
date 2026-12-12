@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1733">
+<title>Agent Cove · 潮汐天文台</title>
+<link rel="icon" href="data:,">
+  <script type="module" crossorigin src="./assets/index-C4ETIfW2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CPbyaaKe.css">
+</head>
+<body>
+<div id="app">
+ <canvas id="view" aria-label="海岛三维工作室，拖动旋转，滚轮缩放，可点击 Agent 工位"></canvas>
+ <div id="markers"></div>
+ <header>
+  <div class="brand glass"><svg width="35" height="35" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="12" fill="#163f48"/><path d="M6 23Q9 25 12 23T18 23T24 23T30 23M6 27Q9 29 12 27T18 27T24 27T30 27" stroke="#69edda" stroke-width="1.8" stroke-linecap="round"/><path d="M10 19 17 7q1-2 2 0l7 12-8-3z" fill="#fffcdf"/></svg><div><b>Agent Cove</b><small>潮汐天文台 · 模拟</small></div></div>
+  <nav class="glass"><button data-place="studio"><i data-ico="studio"></i>工作室</button><button data-place="bay"><i data-ico="coast"></i>群岛</button><button data-place="planet"><i data-ico="earth"></i>岗位星球</button></nav>
+  <div class="tools glass"><button id="direct" aria-label="自动跟拍" title="自动跟拍或切换全景" aria-pressed="true"><i data-ico="video"></i><span>跟拍</span></button><button id="light" title="切换日景" aria-label="切换日景"><i data-ico="sun"></i></button><button id="tags" title="显示或隐藏姓名" aria-label="显示或隐藏姓名"><i data-ico="tag"></i></button><button id="full" title="全屏" aria-label="全屏"><i data-ico="expand"></i></button></div>
+ </header>
+ <div id="castbar" class="glass" role="group" aria-label="三维角色工位"></div>
+ <div id="caption" hidden></div>
+ <div id="directions"><span><i data-ico="rotate"></i>拖动旋转</span><span>滚轮缩放</span><span>点击工位看执行过程</span></div>
+ <section id="transport" class="glass">
+  <button id="play" aria-label="暂停演示"></button>
+  <div class="track">
+   <div class="trackline"><b>AGV 调度工程师</b><span id="phase"></span><span id="time"></span></div>
+   <input id="seek" type="range" min="0" max="90" value="13" step="0.1" aria-label="执行回放时间">
+  </div>
+  <button id="speed" title="切换倍速">1×</button><div class="divider"></div>
+  <button id="team" title="六位 Agent 的当前状态"><i data-ico="team"></i><span>团队</span></button>
+ </section>
+ <aside class="glass" id="dialogue" hidden></aside>
+ <button id="conversation" class="glass" aria-label="切换协作对话"><i data-ico="chat"></i>对话</button>
+ <div id="camera" class="glass"><button id="home" aria-label="恢复视角" title="恢复视角"><i data-ico="target"></i></button><button id="plus" aria-label="放大" title="放大"><i data-ico="plus"></i></button><button id="minus" aria-label="缩小" title="缩小"><i data-ico="minus"></i></button></div>
+ <aside id="panel" class="glass" hidden></aside>
+ <div id="cities" hidden></div>
+ <dialog id="artbook" aria-label="角色设定图"><div><strong>DeepSeek</strong><button data-art="hero">角色特写</button><button data-art="turns">模型三视图</button><button id="artclose" aria-label="关闭设定图">×</button></div><img alt="DeepSeek 角色设计图"></dialog>
+ <div id="loading"><b>Agent Cove</b><span>正在点亮天文台 · 加载六位角色和工位…</span></div>
+</div>
+</body></html>
